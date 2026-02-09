@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSN IPS - SDN 002 SANGATTA UTARA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4e73df; --success: #1cc88a; --danger: #e74a3b;
+            --warning: #f6c23e; --bg: #f8f9fc; --text: #5a5c69;
+        }
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; color: var(--text); }
+        .container { background: white; width: 95%; max-width: 1000px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); overflow: hidden; display: none; }
+        .active { display: block; }
+        
+        /* Welcome Screen */
+        #welcome-screen { text-align: center; color: white; display: block; }
+        .welcome-card { background: white; color: var(--text); padding: 40px; border-radius: 20px; max-width: 500px; margin: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+        
+        /* Header */
+        .header { background: #fff; padding: 20px; border-bottom: 4px solid var(--primary); text-align: center; }
+        .header h1 { margin: 0; color: var(--primary); font-size: 1.8rem; }
+        .header p { margin: 5px 0; font-weight: 600; color: #858796; }
+
+        /* Quiz Layout */
+        .quiz-body { display: grid; grid-template-columns: 1fr 280px; gap: 20px; padding: 25px; }
+        @media (max-width: 768px) { .quiz-body { grid-template-columns: 1fr; } }
+
+        .timer { font-size: 24px; font-weight: bold; color: var(--danger); text-align: center; background: #fff1f0; padding: 10px; border-radius: 10px; border: 2px solid var(--danger); margin-bottom: 20px; }
+        
+        .stimulus { background: #f0f4ff; padding: 15px; border-left: 5px solid var(--primary); border-radius: 5px; margin-bottom: 15px; font-style: italic; font-size: 0.95rem; line-height: 1.6; }
+        .question { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; color: #2e3b4e; }
+        
+        .options { display: grid; gap: 12px; }
+        .option { background: #fdfdfd; padding: 15px; border: 2px solid #eaecf4; border-radius: 12px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; }
+        .option:hover { border-color: var(--primary); background: #f8f9fc; }
+        .option.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Sidebar Navigation */
+        .sidebar { background: #fcfcfc; padding: 20px; border-radius: 15px; border: 1px solid #eee; }
+        .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .nav-item { aspect-ratio: 1; border: none; border-radius: 6px; color: white; font-weight: bold; cursor: pointer; font-size: 0.8rem; transition: 0.2s; }
+        .nav-item.red { background-color: var(--danger); }
+        .nav-item.green { background-color: var(--success); }
+        .nav-item.current { outline: 3px solid var(--warning); transform: scale(1.1); }
+
+        .btn { padding: 12px 25px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.3s; font-family: inherit; }
+        .btn-mulai { background: var(--success); color: white; width: 100%; font-size: 1.2rem; margin-top: 20px; }
+        .btn-nav { background: var(--primary); color: white; }
+        .btn-finish { background: var(--danger); color: white; width: 100%; margin-top: 25px; }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        #result-screen { text-align: center; padding: 50px 20px; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; margin: 30px auto; border: 8px solid #d1d3e2; }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen">
+        <h1 style="margin-bottom: 5px;">SELEKSI OSN IPS</h1>
+        <p style="margin-bottom: 30px; font-weight: 600;">SDN 002 SANGATTA UTARA</p>
+        <div class="welcome-card">
+            <div class="input-group">
+                <label>Nama Lengkap</label>
+                <input type="text" id="nama" placeholder="Masukkan nama Anda...">
+            </div>
+            <div class="input-group">
+                <label>Kelas</label>
+                <input type="text" id="kelas" placeholder="Contoh: 5A">
+            </div>
+            <div class="input-group">
+                <label>Nomor HP</label>
+                <input type="tel" id="hp" placeholder="08xxxxxxxxxx">
+            </div>
+            <p style="font-weight: bold; color: var(--primary); margin: 20px 0;">MULAI</p>
+            <button class="btn btn-mulai" onclick="startQuiz()">Mulai Ujian SELEKSI</button>
+        </div>
+    </div>
+
+    <div id="quiz-container" class="container">
+        <div class="header">
+            <h1>SELEKSI OSN IPS</h1>
+            <p>SDN 002 SANGATTA UTARA</p>
+        </div>
+        <div class="quiz-body">
+            <div class="main-content">
+                <div class="timer" id="timer">60:00</div>
+                <div id="quiz-app">
+                    <div class="stimulus" id="stimulus-display"></div>
+                    <div class="question" id="question-display"></div>
+                    <div class="options" id="options-display"></div>
+                </div>
+                <div style="margin-top: 30px; display: flex; justify-content: space-between;">
+                    <button class="btn btn-nav" onclick="changeQuestion(-1)">Sebelumnya</button>
+                    <button class="btn btn-nav" onclick="changeQuestion(1)">Selanjutnya</button>
+                </div>
+            </div>
+            <div class="sidebar">
+                <h4 style="margin-top: 0;">Navigasi Soal</h4>
+                <div class="nav-grid" id="nav-grid"></div>
+                <button class="btn btn-finish" onclick="trySubmit()">Kirim Jawaban</button>
+                <p style="font-size: 0.75rem; margin-top: 15px; line-height: 1.4;">
+                    <span style="color: var(--success)">●</span> Terjawab <br>
+                    <span style="color: var(--danger)">●</span> Belum Terjawab
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="container">
+        <h1 style="color: var(--primary);">Hasil Seleksi Selesai</h1>
+        <p id="res-nama" style="font-weight: 600;"></p>
+        <div class="score-circle" id="score-val">0</div>
+        <p id="res-stats" style="font-size: 1.1rem;"></p>
+        <div style="background: #e3f6ed; color: #2d6a4f; padding: 15px; border-radius: 10px; margin: 20px auto; max-width: 400px; font-weight: 600;">
+            Data Anda telah terkirim otomatis ke Excel Panitia.
+        </div>
+        <button class="btn btn-nav" onclick="location.reload()">Selesai & Keluar</button>
+    </div>
+
+<script>
+    // --- KONFIGURASI ---
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQLplSebynZnXWMFz0Zpl8BzN2EtspeS9JOqi02Dqg8BQugIoQyk9RUV6aPgrJ49CtGw/exec";
+
+    const questionsDB = [
+        {
+            s: "Indonesia memiliki ribuan pulau dan terletak di antara dua benua besar, Asia dan Australia, serta dua samudra, Hindia dan Pasifik.",
+            q: "Letak Indonesia yang sangat strategis dalam jalur perdagangan dunia ini disebut sebagai letak...",
+            o: ["Astronomis", "Geografis", "Geologis", "Ekonomis"],
+            a: 1
+        },
+        {
+            s: "Candi Borobudur dibangun pada masa Dinasti Syailendra. Bangunan ini mencerminkan kejayaan kerajaan di masa lampau.",
+            q: "Candi Borobudur merupakan peninggalan sejarah dari kerajaan yang bercorak...",
+            o: ["Hindu", "Buddha", "Islam", "Kristen"],
+            a: 1
+        },
+        {
+            s: "Setiap hari, kita mengonsumsi makanan yang dibeli dari pasar. Petani menanam padi, pedagang menjualnya, dan kita membelinya.",
+            q: "Kegiatan yang dilakukan oleh petani dalam menghasilkan padi disebut kegiatan...",
+            o: ["Konsumsi", "Distribusi", "Produksi", "Investasi"],
+            a: 2
+        },
+        {
+            s: "Masyarakat di pesisir Kalimantan Timur sering berinteraksi dengan pendatang melalui jalur laut, menciptakan keragaman budaya.",
+            q: "Proses saling pengaruh antara dua kebudayaan yang berbeda tanpa menghilangkan ciri khas masing-masing disebut...",
+            o: ["Akulturasi", "Asimilasi", "Konflik", "Integrasi"],
+            a: 0
+        },
+        {
+            s: "Suku Dayak, Kutai, dan Banjar hidup berdampingan di wilayah Kalimantan dengan adat istiadat yang berbeda-beda.",
+            q: "Ilmu yang mempelajari tentang asal-usul, perkembangan, dan kebudayaan suku bangsa disebut...",
+            o: ["Sosiologi", "Geografi", "Sejarah", "Antropologi"],
+            a: 3
+        }
+        // ... Soal akan digenerate otomatis hingga 50 untuk demo
+    ];
+
+    // Generate 45 soal tambahan untuk simulasi 50 soal
+    for(let i=6; i<=50; i++) {
+        questionsDB.push({
+            s: `Stimulus teks soal nomor ${i} mengenai materi IPS Terpadu Kelas 5 SD (Geografi/Sejarah/Ekonomi/Sosial).`,
+            q: `Pertanyaan pilihan ganda ke-${i} untuk Seleksi OSN IPS SDN 002 Sangatta Utara?`,
+            o: ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"],
+            a: Math.floor(Math.random() * 4)
+        });
+    }
+
+    let shuffledQuestions = [];
+    let currentIdx = 0;
+    let userAnswers = new Array(50).fill(null);
+    let timeLeft = 3600;
+    let timerInterval;
+
+    function startQuiz() {
+        const n = document.getElementById('nama').value;
+        const k = document.getElementById('kelas').value;
+        const h = document.getElementById('hp').value;
+        if(!n || !k || !h) return alert("Mohon lengkapi identitas Anda!");
+
+        shuffledQuestions = questionsDB.sort(() => Math.random() - 0.5);
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('quiz-container').classList.add('active');
+        
+        renderNav();
+        displayQuestion();
+        startTimer();
+    }
+
+    function renderNav() {
+        const grid = document.getElementById('nav-grid');
+        grid.innerHTML = "";
+        for(let i=0; i<50; i++) {
+            const btn = document.createElement('button');
+            btn.className = `nav-item ${userAnswers[i] !== null ? 'green' : 'red'} ${i === currentIdx ? 'current' : ''}`;
+            btn.innerText = i + 1;
+            btn.onclick = () => { currentIdx = i; displayQuestion(); };
+            grid.appendChild(btn);
+        }
+    }
+
+    function displayQuestion() {
+        const q = shuffledQuestions[currentIdx];
+        document.getElementById('stimulus-display').innerText = q.s;
+        document.getElementById('question-display').innerText = `${currentIdx + 1}. ${q.q}`;
+        
+        const optArea = document.getElementById('options-display');
+        optArea.innerHTML = "";
+        q.o.forEach((opt, i) => {
+            const div = document.createElement('div');
+            div.className = `option ${userAnswers[currentIdx] === i ? 'selected' : ''}`;
+            div.innerText = `${String.fromCharCode(65+i)}. ${opt}`;
+            div.onclick = () => selectOption(i);
+            optArea.appendChild(div);
+        });
+        renderNav();
+    }
+
+    function selectOption(idx) {
+        userAnswers[currentIdx] = idx;
+        displayQuestion();
+    }
+
+    function changeQuestion(dir) {
+        currentIdx += dir;
+        if(currentIdx < 0) currentIdx = 0;
+        if(currentIdx > 49) currentIdx = 49;
+        displayQuestion();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+            if(timeLeft <= 0) {
+                clearInterval(timerInterval);
+                finishQuiz();
+            }
+        }, 1000);
+    }
+
+    function trySubmit() {
+        if(confirm("YAKIN ingin mengirim semua jawaban? Cek lagi nomor yang masih merah jika ada.")) {
+            finishQuiz();
+        }
+    }
+
+    async function finishQuiz() {
+        clearInterval(timerInterval);
+        let correct = 0;
+        userAnswers.forEach((ans, i) => {
+            if(ans === shuffledQuestions[i].a) correct++;
+        });
+
+        const finalScore = correct * 2; // 50 soal x 2 = 100
+
+        document.getElementById('quiz-container').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        document.getElementById('res-nama').innerText = document.getElementById('nama').value;
+        document.getElementById('score-val').innerText = finalScore;
+        document.getElementById('res-stats').innerText = `Benar: ${correct} | Salah: ${50 - correct}`;
+
+        // Kirim ke Google Sheets
+        const data = {
+            nama: document.getElementById('nama').value,
+            kelas: document.getElementById('kelas').value,
+            hp: document.getElementById('hp').value,
+            skor: finalScore
+        };
+
+        try {
+            await fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(data)
+            });
+        } catch(e) { console.log("Gagal kirim data"); }
+    }
+</script>
+</body>
+</html>
